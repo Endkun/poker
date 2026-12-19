@@ -1,20 +1,41 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <body>
 
+    <!-- チップ数の表示 -->
+    <div id="chips">所持チップ:5000</div>
+
     <input id="bet" type="number" min="1" max="1000">
-    <button onclick="send()">掛け金を決定（最小・・1、最大・・1000）</button>
+
+    <button onclick="send()">
+        掛け金を決定（最小1、最大1000）
+    </button>
+
     <div id="result"></div>
 
     <script>
         const ws = new WebSocket("ws://localhost:8765");
+
         function send() {
             const x = document.getElementById("bet").value;
             ws.send(x);
         }
 
         ws.onmessage = function(e) {
-            document.getElementById("result").textContent = e.data;
+
+            // チップ数のメッセージだった場合
+            if (e.data.startsWith("チップ数:")) {
+
+                document.getElementById("chips").textContent =
+                    "所持チップ:" + e.data.split(":")[1];
+
+            } else {
+
+                // それ以外のメッセージ
+                document.getElementById("result").textContent = e.data;
+
+            }
         };
     </script>
 
